@@ -32,7 +32,6 @@
 		"pnpm": ">=10.16.0"
 	},
 	"dependencies": {
-		"exceljs": "^4.4.0",
 		"ics": "^3.12.4",
 		"tailwindcss": "^4.3.5"
 	}

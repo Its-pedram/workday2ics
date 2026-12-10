@@ -1,4 +1,4 @@
-import ExcelJS from 'exceljs';
+import { readFirstWorksheet, type Worksheet } from './xlsx';
 
 export interface Course {
 	courseName: string;
@@ -14,6 +14,8 @@ export interface Course {
 }
 
 interface MeetingPattern {
+	startDate?: Date;
+	endDate?: Date;
 	meetingDays: string;
 	startTime: string;
 	endTime: string;
@@ -55,16 +57,14 @@ export class WorkdayCal {
 	 * @returns A promise that resolves to an array of Course objects, or undefined if the file is invalid.
 	 */
 	static async parseWorkdayCal(file: File): Promise<Course[] | undefined> {
-		let workbook = new ExcelJS.Workbook();
-		await workbook.xlsx.load(await file.arrayBuffer());
-		let calWorksheet = workbook.worksheets[0];
+		let calWorksheet = await readFirstWorksheet(await file.arrayBuffer());
 
 		if (!calWorksheet || !this.validateWorksheet(calWorksheet)) {
 			alert('Invalid Workday calendar xlsx! Please refer to the help button below.');
 			return;
 		}
 
-		this.courses = this.parseCourses(calWorksheet!);
+		this.courses = this.parseCourses(calWorksheet);
 		return this.courses;
 	}
 
@@ -72,55 +72,66 @@ export class WorkdayCal {
 	 * Parses the courses from the given Excel worksheet.
 	 *
 	 * @param calWorksheet - The Excel worksheet containing the course data.
-	 * @returns An array of Course objects.
+	 * @returns One Course per meeting pattern (allows us to exclude midterm breaks)
 	 */
-	static parseCourses(calWorksheet: ExcelJS.Worksheet): Array<Course> {
+	static parseCourses(calWorksheet: Worksheet): Array<Course> {
 		let courses: Array<Course> = [];
 		for (let i = 4; i <= calWorksheet.rowCount; i++) {
-			let row = calWorksheet.getRow(i);
-			if ((row.getCell(this.COLS_MAP['Meeting Patterns']).value as string) === null) continue;
-			let meetingPattern = this.parseMeetingPatterns(
-				row.getCell(this.COLS_MAP['Meeting Patterns']).value as string
-			);
-			let course: Course = {
-				courseName: row.getCell(this.COLS_MAP['Section']).value as string,
-				credits: row.getCell(this.COLS_MAP['Credits']).value as number,
-				format: row.getCell(this.COLS_MAP['Instructional Format']).value as string,
-				instructor: ((row.getCell(this.COLS_MAP['Instructor']).value as string)
-					? (row.getCell(this.COLS_MAP['Instructor']).value as string)
-					: 'Prof. TBA'
-				).replace(/\n\n/g, ', '),
-				startDate: new Date(
-					(row.getCell(this.COLS_MAP['Start Date']).value as Date).getTime() + 24 * 60 * 60 * 1000
-				),
-				endDate: new Date(
-					(row.getCell(this.COLS_MAP['End Date']).value as Date).getTime() + 24 * 60 * 60 * 1000
-				),
-				meetingDays: meetingPattern.meetingDays.split(' ').map((day) => this.DAY_MAPPING[day]),
-				startTime: meetingPattern.startTime,
-				endTime: meetingPattern.endTime,
-				location: meetingPattern.location
+			const cell = (column: string) => calWorksheet.getCell(i, this.COLS_MAP[column]);
+			const dateCell = (column: string) => {
+				const serial = cell(column);
+				if (typeof serial !== 'number') {
+					throw new Error(
+						`Row ${i}: expected a date in "${column}", got ${JSON.stringify(serial)}`
+					);
+				}
+				// Excel dates have no time zone: keep the calendar date, at local midnight.
+				const date = calWorksheet.toDate(serial);
+				return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 			};
-			courses.push(course);
+
+			if (cell('Meeting Patterns') === null) continue;
+			for (const meetingPattern of this.parseMeetingPatterns(cell('Meeting Patterns') as string)) {
+				courses.push({
+					courseName: cell('Section') as string,
+					credits: cell('Credits') as number,
+					format: cell('Instructional Format') as string,
+					instructor: ((cell('Instructor') as string) || 'Prof. TBA').replace(/\n\n/g, ', '),
+					startDate: meetingPattern.startDate ?? dateCell('Start Date'),
+					endDate: meetingPattern.endDate ?? dateCell('End Date'),
+					meetingDays: meetingPattern.meetingDays.split(' ').map((day) => this.DAY_MAPPING[day]),
+					startTime: meetingPattern.startTime,
+					endTime: meetingPattern.endTime,
+					location: meetingPattern.location
+				});
+			}
 		}
 		return courses;
 	}
 
 	/**
-	 * Parses the meeting pattern and returns an array of strings.
+	 * Parses a Meeting Patterns cell, which has one line per date range, e.g.
+	 * "2027-01-06 - 2027-02-10 | Mon Wed | 2:00 p.m. - 3:30 p.m. | UBCV | Building | Floor: 1 | Room: 101".
 	 *
-	 * @param meetingPattern - The meeting pattern to be parsed.
-	 * @returns An array of strings representing the parsed meeting pattern.
+	 * @param meetingPatterns - The string value of the cell.
+	 * @returns One MeetingPattern per line. Dates are undefined if the line has no date range.
 	 */
-	static parseMeetingPatterns(meetingPattern: string): MeetingPattern {
-		let firstPattern = meetingPattern.split('\n')[0];
-		let pattern = firstPattern.split(' | ');
-		return {
-			meetingDays: this.cleanPattern(pattern[1]),
-			startTime: this.cleanPattern(pattern[2].split(' - ')[0]),
-			endTime: this.cleanPattern(pattern[2].split(' - ')[1]),
-			location: pattern[3] ? `${pattern[4]} | ${pattern[5]} | ${pattern[6]}` : 'Roomless'
-		};
+	static parseMeetingPatterns(meetingPatterns: string): MeetingPattern[] {
+		return meetingPatterns
+			.split('\n')
+			.filter((line) => line.trim())
+			.map((line) => {
+				let pattern = line.split(' | ');
+				let dates = /^\s*(\d{4}-\d{2}-\d{2}) - (\d{4}-\d{2}-\d{2})\s*$/.exec(pattern[0]);
+				return {
+					startDate: dates ? this.convertToDate(dates[1]) : undefined,
+					endDate: dates ? this.convertToDate(dates[2]) : undefined,
+					meetingDays: this.cleanPattern(pattern[1]),
+					startTime: this.cleanPattern(pattern[2].split(' - ')[0]),
+					endTime: this.cleanPattern(pattern[2].split(' - ')[1]),
+					location: pattern[3] ? `${pattern[4]} | ${pattern[5]} | ${pattern[6]}` : 'Roomless'
+				};
+			});
 	}
 
 	/**
@@ -138,8 +149,8 @@ export class WorkdayCal {
 	 * @param calWorksheet - The worksheet to validate.
 	 * @returns A boolean indicating whether the worksheet is valid or not.
 	 */
-	static validateWorksheet(calWorksheet: ExcelJS.Worksheet): boolean {
-		const COLS = (calWorksheet.getRow(3).values as string[]).filter((col) => col !== undefined);
+	static validateWorksheet(calWorksheet: Worksheet): boolean {
+		const COLS = calWorksheet.getRowValues(3);
 		for (let i = 0; i < Object.keys(this.COLS_MAP).length; i++) {
 			if (COLS[i] !== Object.keys(this.COLS_MAP)[i]) {
 				return false;
