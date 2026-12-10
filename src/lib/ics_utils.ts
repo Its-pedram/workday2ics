@@ -2,6 +2,8 @@ import * as ics from 'ics';
 import { generateBlob } from './blob';
 import type { Course } from './parsing_utils';
 
+const TIME_ZONE = 'America/Vancouver';
+
 export class iCalendar {
 	/**
 	 * Generates a calendar file in iCalendar format based on the provided courses.
@@ -27,12 +29,12 @@ export class iCalendar {
 					course.endTime
 				),
 				course.location,
-				`FREQ=WEEKLY;BYDAY=${course.meetingDays.join(',')};INTERVAL=1;UNTIL=${this.formatDateString(course.endDate)}`
+				`FREQ=WEEKLY;BYDAY=${course.meetingDays.join(',')};INTERVAL=1;UNTIL=${this.formatUntil(course.endDate)}`
 			);
 
 			let eventString = eventValue.toString().match(/(BEGIN:VEVENT[\s\S]*?END:VEVENT)/g)![0];
-			eventString = eventString.replace(/DTSTART:/g, 'DTSTART;TZID=America/Vancouver:');
-			eventString = eventString.replace(/DTEND:/g, 'DTEND;TZID=America/Vancouver:');
+			eventString = eventString.replace(/DTSTART:/g, `DTSTART;TZID=${TIME_ZONE}:`);
+			eventString = eventString.replace(/DTEND:/g, `DTEND;TZID=${TIME_ZONE}:`);
 			return eventString;
 		});
 
@@ -94,15 +96,45 @@ export class iCalendar {
 	}
 
 	/**
-	 * Formats a date string in a specific ISO format.
+	 * Formats the RRULE UNTIL value: the end of the given day in TIME_ZONE, in UTC
+	 * (RFC 5545 requires UTC when DTSTART has a TZID).
 	 *
-	 * @param date - The date to be formatted.
-	 * @returns The formatted date string.
+	 * @param date - The last day classes are held, at local midnight.
+	 * @returns e.g. 20270413T065959Z for April 12, 2027.
 	 */
-	static formatDateString(date: Date): string {
-		const localDate = new Date(date.toLocaleDateString());
-		localDate.setDate(localDate.getDate() + 1);
-		return localDate.toISOString().replace(/[-:.]/g, '').replace('000Z', 'Z');
+	static formatUntil(date: Date): string {
+		const endOfDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59);
+		const until = new Date(endOfDay - this.timeZoneOffset(new Date(endOfDay)));
+		return until.toISOString().replace(/[-:]|\.\d{3}/g, '');
+	}
+
+	/**
+	 * Returns how far TIME_ZONE is ahead of UTC at the given instant, in milliseconds.
+	 */
+	static timeZoneOffset(instant: Date): number {
+		const parts = Object.fromEntries(
+			new Intl.DateTimeFormat('en-US', {
+				timeZone: TIME_ZONE,
+				hourCycle: 'h23',
+				year: 'numeric',
+				month: 'numeric',
+				day: 'numeric',
+				hour: 'numeric',
+				minute: 'numeric',
+				second: 'numeric'
+			})
+				.formatToParts(instant)
+				.map(({ type, value }) => [type, Number(value)])
+		);
+		const wallClock = Date.UTC(
+			parts.year,
+			parts.month - 1,
+			parts.day,
+			parts.hour,
+			parts.minute,
+			parts.second
+		);
+		return wallClock - instant.getTime();
 	}
 
 	/**
