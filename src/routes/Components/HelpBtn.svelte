@@ -20,22 +20,20 @@
 		<p>
 			➡️ 1. Go to Workday, and click on the "Academics" app. 2. Click on the "Registration &
 			Courses" tab, then select "View My Courses" on the right. <br />
-			3. Click on the "Export to Excel" button (it looks like a small notebook with a 'X' on it).
+			3. Click on the "Export to Excel" button (it looks like a small notebook with an 'X' on it).
 			<br />
 			Note: There are two of those buttons on that page, pick the one closest to your schedule:
 			<br />
 		</p>
-		<br />
 		<div class="image-container">
 			<img src="/img/workday-export.png" alt="Workday export" /> <br />
 		</div>
 		<p>❓ Why are there errors on my calendar?</p>
 		<p>
-			➡️ We don't directly have access to nice course data, and purely rely on parsing the terrible
-			excel exports that Workday provides. We're not responsible for any damages that the errors may
-			cause you. You should be fine in most cases if you followed the instructions above. If you
-			found an edge case, let us know on github. <br />
-			<br />
+			➡️ We don't have direct access to nice course data, and purely rely on parsing the terrible
+			Excel exports that Workday provides. We're not responsible for any damages that the errors
+			made by workday2ics may cause you. You should be fine in most cases if you followed the
+			instructions above. If you found an edge case, let us know on the project's GitHub.
 		</p>
 	</div>
 {/if}
@@ -52,16 +50,18 @@
 	.modal {
 		border: 1px solid white;
 		padding: 16px;
+		width: 100%;
+		max-width: 80%;
 	}
 
 	.modal img {
-		width: 50%;
+		max-width: 90%;
 	}
 
 	.image-container {
 		display: flex;
 		justify-content: center;
-		margin-top: 16px;
+		margin: 16px;
 	}
 
 	* {

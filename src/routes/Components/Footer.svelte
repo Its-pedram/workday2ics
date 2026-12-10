@@ -1,6 +1,6 @@
-<div class="line"></div>
+<footer>
+	<div class="line"></div>
 
-<div class="icon">
 	<a href="https://github.com/Its-pedram/workday2ics" aria-label="workday2ics on GitHub">
 		<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white">
 			<path
@@ -8,23 +8,20 @@
 			/>
 		</svg>
 	</a>
-</div>
+</footer>
 
 <style>
-	.line {
-		width: 30%; /* Adjust this to reduce the length of the line */
-		height: 1px;
-		background: white;
-		position: absolute;
-		bottom: 0;
-		left: 50%;
-		transform: translateX(-50%);
+	footer {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
 	}
 
-	.icon {
-		position: absolute;
-		bottom: -30px; /* Adjust this to move the icon up or down */
-		left: 50%;
-		transform: translateX(-50%);
+	.line {
+		width: 30%;
+		height: 1px;
+		background: white;
 	}
 </style>
