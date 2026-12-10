@@ -25,16 +25,16 @@ export class WorkdayCal {
 
 	static readonly COLS_MAP: { [key: string]: string } = {
 		'Course Listing': 'B',
-		'Drop': 'C',
-		'Swap': 'D',
-		'Credits': 'E',
+		Drop: 'C',
+		Swap: 'D',
+		Credits: 'E',
 		'Grading Basis': 'F',
-		'Section': 'G',
+		Section: 'G',
 		'Registration Status': 'H',
 		'Instructional Format': 'I',
 		'Delivery Mode': 'J',
 		'Meeting Patterns': 'K',
-		'Instructor': 'L',
+		Instructor: 'L',
 		'Start Date': 'M',
 		'End Date': 'N'
 	};
@@ -78,8 +78,10 @@ export class WorkdayCal {
 		let courses: Array<Course> = [];
 		for (let i = 4; i <= calWorksheet.rowCount; i++) {
 			let row = calWorksheet.getRow(i);
-			if (row.getCell(this.COLS_MAP['Meeting Patterns']).value as string === null) continue;
-			let meetingPattern = this.parseMeetingPatterns(row.getCell(this.COLS_MAP['Meeting Patterns']).value as string);
+			if ((row.getCell(this.COLS_MAP['Meeting Patterns']).value as string) === null) continue;
+			let meetingPattern = this.parseMeetingPatterns(
+				row.getCell(this.COLS_MAP['Meeting Patterns']).value as string
+			);
 			let course: Course = {
 				courseName: row.getCell(this.COLS_MAP['Section']).value as string,
 				credits: row.getCell(this.COLS_MAP['Credits']).value as number,
@@ -88,8 +90,12 @@ export class WorkdayCal {
 					? (row.getCell(this.COLS_MAP['Instructor']).value as string)
 					: 'Prof. TBA'
 				).replace(/\n\n/g, ', '),
-				startDate: new Date((row.getCell(this.COLS_MAP['Start Date']).value as Date).getTime() + 24 * 60 * 60 * 1000),
-				endDate: new Date((row.getCell(this.COLS_MAP['End Date']).value as Date).getTime() + 24 * 60 * 60 * 1000),
+				startDate: new Date(
+					(row.getCell(this.COLS_MAP['Start Date']).value as Date).getTime() + 24 * 60 * 60 * 1000
+				),
+				endDate: new Date(
+					(row.getCell(this.COLS_MAP['End Date']).value as Date).getTime() + 24 * 60 * 60 * 1000
+				),
 				meetingDays: meetingPattern.meetingDays.split(' ').map((day) => this.DAY_MAPPING[day]),
 				startTime: meetingPattern.startTime,
 				endTime: meetingPattern.endTime,
