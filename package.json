@@ -24,12 +24,13 @@
 		"vite": "^5.4.19"
 	},
 	"type": "module",
-	"packageManager": "yarn@4.2.2",
+	"engines": {
+		"pnpm": ">=10.16.0"
+	},
 	"dependencies": {
 		"autoprefixer": "^10.4.21",
 		"exceljs": "^4.4.0",
 		"ics": "^3.8.1",
-		"node-xlsx": "^0.24.0",
 		"postcss": "^8.5.6",
 		"tailwindcss": "^3.4.17"
 	}
