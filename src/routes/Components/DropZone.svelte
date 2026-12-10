@@ -60,7 +60,7 @@
 	<input type="file" id="fileUpload" accept=".xlsx" on:change={handleFileUpload} class="hidden" />
 </div>
 
-<style lang="postcss">
+<style>
 	.font-inter {
 		font-family: Inter, sans-serif;
 	}

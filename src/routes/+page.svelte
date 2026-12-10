@@ -1,8 +1,8 @@
 <script lang="ts">
 	import DropZone from './Components/DropZone.svelte';
 	import Modal from './Components/HelpBtn.svelte';
-	import { WorkdayCal } from '$lib/parsing_utils';
-	import { iCalendar } from '$lib/ics_utils';
+	import { WorkdayCal } from '#lib/parsing_utils.js';
+	import { iCalendar } from '#lib/ics_utils.js';
 	import Footer from './Components/Footer.svelte';
 	import HelpBtn from './Components/HelpBtn.svelte';
 
@@ -69,9 +69,9 @@
 	<Footer />
 </div>
 
-<style lang="postcss">
+<style>
 	:global(html) {
-		background-color: theme(colors.black);
+		background-color: #000;
 	}
 
 	.font-inter {
