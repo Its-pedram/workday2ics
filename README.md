@@ -12,7 +12,7 @@ If you encounter any bugs, please open an issue on this repository. It is likely
 
 ## Development
 
-We use [`pnpm`](https://pnpm.io) (v10.16 or newer) as our package manager. To install the necessary dependencies, run:
+We use [`pnpm`](https://pnpm.io) (v12.28 or newer) as our package manager. To install the necessary dependencies, run:
 
 ```bash
 pnpm install
