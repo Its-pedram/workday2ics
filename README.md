@@ -12,16 +12,16 @@ If you encounter any bugs, please open an issue on this repository. It is likely
 
 ## Development
 
-We use `Yarn` as our package manager. To install the necessary dependencies, run:
+We use [`pnpm`](https://pnpm.io) (v12.28 or newer) as our package manager. To install the necessary dependencies, run:
 
 ```bash
-yarn install
+pnpm install
 ```
 
 To start the development server, run:
 
 ```bash
-yarn start
+pnpm dev
 ```
 
 ## "Maintainers"

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import DropZone from './Components/DropZone.svelte';
 	import Modal from './Components/HelpBtn.svelte';
-	import { WorkdayCal } from '$lib/parsing_utils';
-	import { iCalendar } from '$lib/ics_utils';
+	import { WorkdayCal } from '#lib/parsing_utils.js';
+	import { iCalendar } from '#lib/ics_utils.js';
 	import Footer from './Components/Footer.svelte';
 	import HelpBtn from './Components/HelpBtn.svelte';
 
@@ -41,54 +41,60 @@
 				);
 			}
 		} else {
-			alert('No courses with meeting patterns. This would be the case if all of your courses are asynchronous.');
+			alert(
+				'No courses with meeting patterns. This would be the case if all of your courses are asynchronous.'
+			);
 		}
 	}
 </script>
 
-<div class="text-center">
-	<h1 class="text-3xl font-inter" style="color: white;">Welcome to Workday2ics!</h1>
+<div class="page">
+	<main>
+		<div class="text-center">
+			<h1 class="text-3xl font-inter" style="color: white;">Welcome to Workday2ics!</h1>
 
-	<p style="color: white;">
-		This is a simple tool to convert your Workday calendar (.xlsx) to an .ics file.
-	</p>
+			<p style="color: white;">
+				This is a simple tool to convert your Workday calendar (.xlsx) to an .ics file.
+			</p>
 
-	<p style="color: white;">
-		🚨Always double-check your calendars for errors!🚨
-	</p>
-</div>
+			<p style="color: white;">🚨Always double-check your calendars for errors!🚨</p>
+		</div>
 
-<div class="dropzone">
-	<DropZone on:fileSelected={handleFileSelected} />
-</div>
+		<div class="dropzone">
+			<DropZone on:fileSelected={handleFileSelected} />
+		</div>
+	</main>
 
-<div class="help-footer-container">
-	<div class="help-button">
+	<div class="bottom">
 		<HelpBtn />
+		<Footer />
 	</div>
-	<Footer />
 </div>
 
-<style lang="postcss">
+<style>
 	:global(html) {
-		background-color: theme(colors.black);
+		background-color: #000;
 	}
 
 	.font-inter {
 		font-family: Inter, sans-serif;
 	}
 
-	.help-footer-container {
+	.page {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+		padding: 2rem 1rem 1rem;
+	}
+
+	.bottom {
+		margin-top: auto;
+		padding-top: 2rem;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: flex-end;
-		height: 10vh;
-	}
-
-	.help-button {
-		position: absolute;
-		bottom: 30px;
+		gap: 1.5rem;
 	}
 
 	.dropzone {
